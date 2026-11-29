@@ -1,8 +1,11 @@
-
 name = "bookbot-worker"
 main = "src/index.js"
 compatibility_date = "2026-11-29"
 workers_dev = true
+
+[vars]
+MAX_FILE_SIZE_MB = "20"
+SOURCE_HOSTS = ""
 
 [[d1_databases]]
 binding = "DB"
