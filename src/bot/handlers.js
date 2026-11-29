@@ -16,7 +16,21 @@ import {
   checkRateLimit
 } from "../lib/rate-limit.js";
 
+import {
+  handleFeedbackCallback,
+  handleFeedbackMessage
+} from "./feedback.js";
+
 export async function handleUpdate(update, env) {
+  // Обработка нажатий на inline-кнопки
+  if (update?.callback_query) {
+    await handleFeedbackCallback(
+      update.callback_query,
+      env
+    );
+    return;
+  }
+
   if (!update?.message) return;
 
   const message = update.message;
@@ -26,6 +40,7 @@ export async function handleUpdate(update, env) {
 
   const text = message.text ?? "";
 
+  // Команда запуска
   if (text.startsWith("/start")) {
     const eventKey = `telegram:update:${update.update_id}`;
 
@@ -65,5 +80,15 @@ export async function handleUpdate(update, env) {
         reply_markup: getMainMenu(env)
       }
     );
+
+    return;
   }
+
+  // Обработка обратной связи и ответов владельца
+  const handled = await handleFeedbackMessage(
+    message,
+    env
+  );
+
+  if (handled) return;
 }
