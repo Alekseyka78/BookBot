@@ -1,4 +1,3 @@
-
 export function getMainMenu(env) {
   if (!env.WEBAPP_URL) {
     throw new Error("WEBAPP_URL is not configured");
@@ -12,6 +11,12 @@ export function getMainMenu(env) {
           web_app: {
             url: env.WEBAPP_URL
           }
+        }
+      ],
+      [
+        {
+          text: "💬 Обратная связь",
+          callback_data: "feedback"
         }
       ],
       [
