@@ -6,19 +6,33 @@ export async function checkRateLimit(
   windowSeconds
 ) {
   const now = Math.floor(Date.now() / 1000);
-  const windowStart = now - windowSeconds;
+
+  const windowStart =
+    Math.floor(now / windowSeconds) * windowSeconds;
 
   const result = await db.prepare(`
-    SELECT COUNT(*) AS total
-    FROM events
-    WHERE telegram_id = ?
-      AND event_type = ?
-      AND created_at >= datetime(?, 'unixepoch')
+    INSERT INTO rate_limits (
+      telegram_id,
+      action,
+      window_start,
+      request_count
+    )
+    VALUES (?, ?, ?, 1)
+
+    ON CONFLICT (
+      telegram_id,
+      action,
+      window_start
+    )
+    DO UPDATE SET
+      request_count = request_count + 1
+
+    RETURNING request_count
   `).bind(
     telegramId,
     action,
     windowStart
   ).first();
 
-  return (result?.total ?? 0) < limit;
+  return (result?.request_count ?? limit + 1) <= limit;
 }
