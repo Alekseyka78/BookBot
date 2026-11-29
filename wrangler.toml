@@ -3,3 +3,8 @@ name = "bookbot-worker"
 main = "src/index.js"
 compatibility_date = "2026-11-29"
 workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "bookbot-db"
+database_id = "59a2b909-da78-4ed8-9d7e-88cd69f79c40"
