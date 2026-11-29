@@ -12,6 +12,10 @@ import {
   getMainMenuText
 } from "./menu.js";
 
+import {
+  checkRateLimit
+} from "../lib/rate-limit.js";
+
 export async function handleUpdate(update, env) {
   if (!update?.message) return;
 
@@ -25,7 +29,6 @@ export async function handleUpdate(update, env) {
   if (text.startsWith("/start")) {
     const eventKey = `telegram:update:${update.update_id}`;
 
-    // Защита от повторной обработки одного обновления Telegram
     const isNewEvent = await saveEvent(
       env.DB,
       eventKey,
@@ -34,6 +37,23 @@ export async function handleUpdate(update, env) {
     );
 
     if (!isNewEvent) return;
+
+    const allowed = await checkRateLimit(
+      env.DB,
+      user.id,
+      "start",
+      10,
+      60
+    );
+
+    if (!allowed) {
+      await sendMessage(
+        env,
+        message.chat.id,
+        "Слишком много запросов. Попробуйте через минуту."
+      );
+      return;
+    }
 
     await registerUser(env.DB, user);
 
