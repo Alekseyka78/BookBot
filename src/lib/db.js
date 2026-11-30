@@ -14,6 +14,24 @@ export async function isOwner(db, telegramId) {
     String(ownerId) === String(telegramId);
 }
 
+// Предварительное создание пользователя для внешних ключей
+export async function ensureUserExists(db, user) {
+  await db.prepare(`
+    INSERT OR IGNORE INTO users (
+      telegram_id,
+      username,
+      first_name,
+      last_name,
+      launch_count
+    )
+    VALUES (?, ?, ?, ?, 0)
+  `).bind(
+    user.id,
+    user.username ?? null,
+    user.first_name ?? null,
+    user.last_name ?? null
+  ).run();
+}
 // Первичная регистрация владельца
 export async function initializeOwner(db, telegramId, initialOwnerId) {
   if (!initialOwnerId) return false;
