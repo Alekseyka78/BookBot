@@ -86,9 +86,9 @@ export async function handleUpdate(update, env) {
       responseText += "\n\n👑 Вы назначены владельцем BookBot.";
     }
 
-    const options = env.WEBAPP_URL
-      ? { reply_markup: getMainMenu(env) }
-      : {};
+    const options = {
+  reply_markup: getMainMenu(env)
+};
 
     await sendMessage(
       env,
