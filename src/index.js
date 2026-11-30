@@ -454,6 +454,52 @@ previewBase64
         }, { status: 500 });
       }
     }
+        // Проверка получения полного текста ФЭБ
+    if (
+      request.method === "POST" &&
+      url.pathname === "/setup/test-feb-text"
+    ) {
+      if (!verifySetupSecret(request, env)) {
+        return new Response("Unauthorized", { status: 401 });
+      }
+
+      try {
+        const response = await fetch(
+          "https://feb-web.ru/feb/pushkin/critics/izvan/iza-250-.htm?cmd=0",
+          {
+            headers: {
+              "Accept": "text/html",
+              "User-Agent": "Mozilla/5.0 BookBot"
+            },
+            redirect: "follow"
+          }
+        );
+
+        const bytes = new Uint8Array(
+          await response.arrayBuffer()
+        );
+
+        const previewBase64 = btoa(
+          Array.from(
+            bytes.slice(0, 12000),
+            byte => String.fromCharCode(byte)
+          ).join("")
+        );
+
+        return Response.json({
+          ok: response.ok,
+          status: response.status,
+          contentType: response.headers.get("Content-Type"),
+          bodyLength: bytes.length,
+          previewBase64
+        });
+      } catch (error) {
+        return Response.json({
+          ok: false,
+          error: String(error?.message ?? error)
+        }, { status: 500 });
+      }
+    }
     // Приём обновлений Telegram
     if (
       request.method === "POST" &&
