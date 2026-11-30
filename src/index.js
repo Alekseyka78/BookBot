@@ -395,8 +395,8 @@ const previewBase64 = btoa(
         return Response.json({
           ok: response.ok,
           status: response.status,
-          bodyLength: html.length,
-          preview: html.slice(0, 7000)
+          bodyLength: bytes.byteLength,
+previewBase64
         });
       } catch (error) {
         return Response.json({
