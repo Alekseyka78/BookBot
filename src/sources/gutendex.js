@@ -89,10 +89,16 @@ export const gutendexSource = {
       throw new Error("Gutendex returned an unexpected redirect");
     }
 
-    if (!response.ok) {
-      throw new Error(
-        `Gutendex API error: HTTP ${response.status}`
-      );
+        if (!response.ok) {
+      const errorBody = await response.text();
+
+      throw new Error(JSON.stringify({
+        status: response.status,
+        body: errorBody.slice(0, 1000),
+        server: response.headers.get("Server"),
+        retryAfter: response.headers.get("Retry-After"),
+        ray: response.headers.get("CF-Ray")
+      }));
     }
 
     const data = await response.json();
