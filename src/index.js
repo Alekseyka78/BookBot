@@ -370,6 +370,7 @@ export default {
 
         target.searchParams.set("book", "pushkin");
         target.searchParams.set("atr", "authors");
+        target.searchParams.set("prefix", "P");
         target.searchParams.set("numdoc", "25");
 
         const response = await fetch(target.toString(), {
