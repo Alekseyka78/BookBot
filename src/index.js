@@ -1,6 +1,9 @@
 
 import { handleUpdate } from "./bot/handlers.js";
-import { setWebhook } from "./lib/telegram.js";
+import {
+  setWebhook,
+  getWebhookInfo
+} from "./lib/telegram.js";
 import {
   verifyWebhookSecret,
   verifySetupSecret
