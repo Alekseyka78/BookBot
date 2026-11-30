@@ -465,7 +465,7 @@ previewBase64
 
       try {
         const response = await fetch(
-          "https://feb-web.ru/feb/pushkin/critics/izvan/iza-250-.htm?cmd=0",
+          "https://feb-web.ru/feb/pushkin/critics/izvan/iza-250-.htm?cmd=2",
           {
             headers: {
               "Accept": "text/html",
