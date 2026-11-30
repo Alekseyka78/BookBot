@@ -14,6 +14,25 @@ export async function isOwner(db, telegramId) {
     String(ownerId) === String(telegramId);
 }
 
+// Первичная регистрация владельца
+export async function initializeOwner(db, telegramId, initialOwnerId) {
+  if (!initialOwnerId) return false;
+
+  if (String(telegramId) !== String(initialOwnerId).trim()) {
+    return false;
+  }
+
+  const result = await db.prepare(`
+    UPDATE bot_settings
+    SET owner_telegram_id = ?,
+        updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
+    WHERE id = 1
+      AND owner_telegram_id IS NULL
+  `).bind(telegramId).run();
+
+  return result.meta?.changes === 1;
+}
+
 export async function registerUser(db, user) {
   await db.prepare(`
     INSERT INTO users (
