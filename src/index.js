@@ -372,8 +372,7 @@ export default {
         target.searchParams.set("atr", "authors");
         const target =
   "https://feb-web.ru/feb/common/values.asp?book=pushkin&atr=authors&prefix=%CF%F3%F8%EA%E8%ED&numdoc=25";
-        
-        target.searchParams.set("numdoc", "25");
+       target.searchParams.set("numdoc", "25");
 
         const response = await fetch(target, { 
           headers: {
