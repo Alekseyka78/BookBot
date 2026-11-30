@@ -64,7 +64,26 @@ export default {
         }, { status: 500 });
       }
 
-    // Приём обновлений Telegram
+        // Временная диагностика webhook
+    if (
+      request.method === "GET" &&
+      url.pathname === "/setup/webhook-info"
+    ) {
+      if (!verifySetupSecret(request, env)) {
+        return new Response("Unauthorized", { status: 401 });
+      }
+
+      try {
+        const info = await getWebhookInfo(env);
+        return Response.json({ ok: true, webhook: info });
+      } catch (error) {
+        return Response.json({
+          ok: false,
+          error: String(error?.message ?? error)
+        }, { status: 500 });
+      }
+    }
+      // Приём обновлений Telegram
     if (
       request.method === "POST" &&
       url.pathname === "/telegram"
