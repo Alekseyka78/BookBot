@@ -46,6 +46,8 @@ export async function handleUpdate(update, env) {
   // Команда запуска
   if (text.startsWith("/start")) {
     const eventKey = `telegram:update:${update.update_id}`;
+    
+    await ensureUserExists(env.DB, user);
 
     const isNewEvent = await saveEvent(
       env.DB,
