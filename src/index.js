@@ -105,9 +105,14 @@ export default {
       try {
         await handleUpdate(update, env);
         return Response.json({ ok: true });
-      } catch (error) {
+            } catch (error) {
         console.error("Telegram update error:", error);
-        return Response.json({ ok: false }, { status: 500 });
+
+        return Response.json({
+          ok: false,
+          error: String(error?.message ?? error),
+          stack: String(error?.stack ?? "")
+        }, { status: 500 });
       }
     }
 
