@@ -52,15 +52,14 @@ export default {
           ok: true,
           webhook_installed: result
         });
-      } catch (error) {
+            } catch (error) {
         console.error("Webhook setup error:", error);
 
         return Response.json({
           ok: false,
-          error: "Webhook installation failed"
+          error: String(error?.message ?? error)
         }, { status: 500 });
       }
-    }
 
     // Приём обновлений Telegram
     if (
