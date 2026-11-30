@@ -337,7 +337,8 @@ const text = encode1251("(#authors=" + selectedAuthor + ")");
           redirect: "manual"
         });
 
-        const body = await response.text();
+        const bytes = await response.arrayBuffer();
+const body = new TextDecoder("windows-1251").decode(bytes);
 
         return Response.json({
           ok: response.ok,
@@ -345,7 +346,7 @@ const text = encode1251("(#authors=" + selectedAuthor + ")");
           contentType: response.headers.get("Content-Type"),
           location: response.headers.get("Location"),
           bodyLength: body.length,
-          preview: body.slice(0, 5000)
+          preview: body.slice(0, 12000)
         });
       } catch (error) {
         return Response.json({
