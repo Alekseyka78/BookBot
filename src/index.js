@@ -500,6 +500,70 @@ previewBase64
         }, { status: 500 });
       }
     }
+        // Тест полноценного модуля ФЭБ
+    if (
+      request.method === "POST" &&
+      url.pathname === "/setup/test-feb-module"
+    ) {
+      if (!verifySetupSecret(request, env)) {
+        return new Response("Unauthorized", { status: 401 });
+      }
+
+      let payload;
+
+      try {
+        payload = await request.json();
+      } catch {
+        return new Response("Bad Request", { status: 400 });
+      }
+
+      const query = typeof payload?.query === "string"
+        ? payload.query.trim()
+        : "Пушкин";
+
+      if (!query || query.length > 120) {
+        return Response.json({
+          ok: false,
+          error: "Invalid search query"
+        }, { status: 400 });
+      }
+
+      try {
+        const source = getSource("feb");
+
+        if (!source) {
+          throw new Error("FEB source is not registered");
+        }
+
+        const books = await source.search(query);
+
+        return Response.json({
+          ok: true,
+          source: source.name,
+          query,
+          count: books.length,
+          results: books.slice(0, 10).map(book => ({
+            title: book.title,
+            author: book.author,
+            authors: book.authors,
+            year: book.year,
+            category: book.category,
+            categoryLabel: book.categoryLabel,
+            sourceUrl: book.sourceUrl,
+            readUrl: book.readUrl,
+            downloadable: book.downloadable
+          }))
+        });
+      } catch (error) {
+        console.error("FEB module test error:", error);
+
+        return Response.json({
+          ok: false,
+          error: String(error?.message ?? error),
+          stack: String(error?.stack ?? "")
+        }, { status: 500 });
+      }
+    }
     // Приём обновлений Telegram
     if (
       request.method === "POST" &&
