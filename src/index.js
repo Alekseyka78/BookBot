@@ -131,6 +131,67 @@ export default {
       }
     }
 
+        // Временная проверка поиска Gutendex
+    if (
+      request.method === "POST" &&
+      url.pathname === "/setup/test-search"
+    ) {
+      if (!verifySetupSecret(request, env)) {
+        return new Response("Unauthorized", { status: 401 });
+      }
+
+      let payload;
+
+      try {
+        payload = await request.json();
+      } catch {
+        return new Response("Bad Request", { status: 400 });
+      }
+
+      const query = typeof payload?.query === "string"
+        ? payload.query.trim()
+        : "";
+
+      if (!query || query.length > 200) {
+        return Response.json({
+          ok: false,
+          error: "Invalid search query"
+        }, { status: 400 });
+      }
+
+      const source = getSource("gutendex");
+
+      if (!source) {
+        return Response.json({
+          ok: false,
+          error: "Gutendex source is not registered"
+        }, { status: 500 });
+      }
+
+      try {
+        const books = await source.search(query);
+
+        return Response.json({
+          ok: true,
+          source: source.name,
+          query,
+          count: books.length,
+          results: books.slice(0, 10).map(book => ({
+            title: book.title,
+            author: book.author,
+            language: book.language,
+            formats: book.formats.map(file => file.format),
+            sourceUrl: book.sourceUrl,
+            rightsReviewRequired: book.rightsReviewRequired
+          }))
+        });
+      } catch (error) {
+        return Response.json({
+          ok: false,
+          error: String(error?.message ?? error)
+        }, { status: 500 });
+      }
+    }
     // Приём обновлений Telegram
     if (
       request.method === "POST" &&
