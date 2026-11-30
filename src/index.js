@@ -383,8 +383,14 @@ export default {
         });
 
         const bytes = await response.arrayBuffer();
-        const html = new TextDecoder("windows-1251")
-          .decode(bytes);
+const previewBytes = new Uint8Array(bytes).slice(0, 6000);
+
+const previewBase64 = btoa(
+  Array.from(
+    previewBytes,
+    byte => String.fromCharCode(byte)
+  ).join("")
+);
 
         return Response.json({
           ok: response.ok,
