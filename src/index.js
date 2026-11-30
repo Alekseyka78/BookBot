@@ -268,6 +268,92 @@ export default {
         }, { status: 500 });
       }
     }
+        // Тест настоящего поиска ФЭБ
+    if (
+      request.method === "POST" &&
+      url.pathname === "/setup/test-feb-search"
+    ) {
+      if (!verifySetupSecret(request, env)) {
+        return new Response("Unauthorized", { status: 401 });
+      }
+
+      try {
+        function encode1251(value) {
+          const bytes = [];
+
+          for (const char of value) {
+            const cp = char.codePointAt(0);
+            let byte;
+
+            if (cp <= 0x7F) byte = cp;
+            else if (cp >= 0x0410 && cp <= 0x042F) {
+              byte = cp - 0x0350;
+            } else if (cp >= 0x0430 && cp <= 0x044F) {
+              byte = cp - 0x0330;
+            } else if (cp === 0x0401) byte = 0xA8;
+            else if (cp === 0x0451) byte = 0xB8;
+            else throw new Error("Unsupported Windows-1251 character");
+
+            bytes.push(byte);
+          }
+
+          return bytes.map(byte => {
+            const safe =
+              (byte >= 48 && byte <= 57) ||
+              (byte >= 65 && byte <= 90) ||
+              (byte >= 97 && byte <= 122) ||
+              "-_.~".includes(String.fromCharCode(byte));
+
+            return safe
+              ? String.fromCharCode(byte)
+              : "%" + byte.toString(16).padStart(2, "0").toUpperCase();
+          }).join("");
+        }
+
+        const author = encode1251("Пушкин");
+        const text = encode1251("#authors=Пушкин");
+
+        const target =
+          "https://feb-web.ru/feb/querycgi/querycgi.asp" +
+          "?indexname=pushkin" +
+          "&febroot=%2Ffeb%2F" +
+          "&tree=1" +
+          "&srchtp=1" +
+          "&text=" + text +
+          "&lex=" +
+          "&aut=" + author +
+          "&tit=" +
+          "&dat=" +
+          "&srchzn=0" +
+          "&how=authorx" +
+          "&numdoc=25";
+
+        const response = await fetch(target, {
+          headers: {
+            "Accept": "text/html",
+            "User-Agent": "Mozilla/5.0 BookBot",
+            "Referer": "https://feb-web.ru/"
+          },
+          redirect: "manual"
+        });
+
+        const body = await response.text();
+
+        return Response.json({
+          ok: response.ok,
+          status: response.status,
+          contentType: response.headers.get("Content-Type"),
+          location: response.headers.get("Location"),
+          bodyLength: body.length,
+          preview: body.slice(0, 5000)
+        });
+      } catch (error) {
+        return Response.json({
+          ok: false,
+          error: String(error?.message ?? error)
+        }, { status: 500 });
+      }
+    }
     // Приём обновлений Telegram
     if (
       request.method === "POST" &&
