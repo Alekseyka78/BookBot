@@ -6,12 +6,22 @@ export default {
     const url = new URL(request.url);
 
     if (request.method === "GET" && url.pathname === "/") {
-      return Response.json({
-        ok: true,
-        service: "BookBot",
-        status: "running"
-      });
-    }
+  let database = "connected";
+
+  try {
+    await env.DB.prepare("SELECT 1 AS test").first();
+  } catch (error) {
+    console.error("D1 connection error:", error);
+    database = "error";
+  }
+
+  return Response.json({
+    ok: database === "connected",
+    service: "BookBot",
+    status: "running",
+    database
+  });
+}
 
     if (request.method === "POST" && url.pathname === "/telegram") {
       if (!verifyWebhookSecret(request, env)) {
