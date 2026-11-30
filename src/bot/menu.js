@@ -1,31 +1,34 @@
+
 export function getMainMenu(env) {
-  if (!env.WEBAPP_URL) {
-    throw new Error("WEBAPP_URL is not configured");
+  const keyboard = [];
+
+  if (env.WEBAPP_URL) {
+    keyboard.push([
+      {
+        text: "📚 Открыть BookBot",
+        web_app: {
+          url: env.WEBAPP_URL
+        }
+      }
+    ]);
   }
 
+  keyboard.push([
+    {
+      text: "💬 Обратная связь",
+      callback_data: "feedback"
+    }
+  ]);
+
+  keyboard.push([
+    {
+      text: "❤️ Отблагодарить",
+      url: "https://pay.cloudtips.ru/p/9cc32679"
+    }
+  ]);
+
   return {
-    inline_keyboard: [
-      [
-        {
-          text: "📚 Открыть BookBot",
-          web_app: {
-            url: env.WEBAPP_URL
-          }
-        }
-      ],
-      [
-        {
-          text: "💬 Обратная связь",
-          callback_data: "feedback"
-        }
-      ],
-      [
-        {
-          text: "❤️ Отблагодарить",
-          url: "https://pay.cloudtips.ru/p/9cc32679"
-        }
-      ]
-    ]
+    inline_keyboard: keyboard
   };
 }
 
