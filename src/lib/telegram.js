@@ -104,3 +104,7 @@ export async function setWebhook(env, url) {
     ]
   });
 }
+
+export async function getWebhookInfo(env) {
+  return telegramRequest(env, "getWebhookInfo", {});
+}
