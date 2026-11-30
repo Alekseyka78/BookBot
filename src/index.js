@@ -310,9 +310,9 @@ export default {
           }).join("");
         }
 
-        const author = encode1251("Пушкин");
-        const text = encode1251("#authors=Пушкин");
-
+        const selectedAuthor = "`Пушкин А. С.`";
+const author = encode1251(selectedAuthor);
+const text = encode1251("(#authors=" + selectedAuthor + ")");
         const target =
           "https://feb-web.ru/feb/querycgi/querycgi.asp" +
           "?indexname=pushkin" +
