@@ -11,3 +11,5 @@ SOURCE_HOSTS = ""
 binding = "DB"
 database_name = "bookbot-db"
 database_id = "59a2b909-da78-4ed8-9d7e-88cd69f79c40"
+[assets]
+directory = "./public"
