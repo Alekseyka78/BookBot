@@ -10,6 +10,7 @@ import {
 } from "./lib/security.js";
 import { getOwner } from "./lib/db.js";
 import { getMainMenu, getMainMenuText } from "./bot/menu.js";
+import { getSource } from "./sources/registry.js";
 
 export default {
   async fetch(request, env) {
