@@ -78,12 +78,16 @@ export const gutendexSource = {
     url.searchParams.set("search", searchQuery);
     url.searchParams.set("sort", "popular");
 
-    const response = await fetch(url.toString(), {
+        const response = await fetch(url.toString(), {
       headers: {
         "Accept": "application/json"
       },
-      redirect: "error"
+      redirect: "manual"
     });
+
+    if (response.status >= 300 && response.status < 400) {
+      throw new Error("Gutendex returned an unexpected redirect");
+    }
 
     if (!response.ok) {
       throw new Error(
