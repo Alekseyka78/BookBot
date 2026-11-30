@@ -192,6 +192,44 @@ export default {
         }, { status: 500 });
       }
     }
+        // Проверка доступа к файлу Project Gutenberg
+    if (
+      request.method === "POST" &&
+      url.pathname === "/setup/test-gutenberg-file"
+    ) {
+      if (!verifySetupSecret(request, env)) {
+        return new Response("Unauthorized", { status: 401 });
+      }
+
+      try {
+        const response = await fetch(
+          "https://www.gutenberg.org/files/5316/5316-pdf.pdf",
+          {
+            headers: {
+              "Range": "bytes=0-0"
+            },
+            redirect: "manual"
+          }
+        );
+
+        const result = {
+          ok: response.ok,
+          status: response.status,
+          server: response.headers.get("Server"),
+          ray: response.headers.get("CF-Ray"),
+          location: response.headers.get("Location")
+        };
+
+        await response.body?.cancel();
+
+        return Response.json(result);
+      } catch (error) {
+        return Response.json({
+          ok: false,
+          error: String(error?.message ?? error)
+        }, { status: 500 });
+      }
+    }
     // Приём обновлений Telegram
     if (
       request.method === "POST" &&
