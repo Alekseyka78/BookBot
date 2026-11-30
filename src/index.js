@@ -552,6 +552,7 @@ previewBase64
             sourceUrl: book.sourceUrl,
             readUrl: book.readUrl,
             downloadable: book.downloadable
+            matchedBy: book.matchedBy
           }))
         });
       } catch (error) {
