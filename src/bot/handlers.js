@@ -1,6 +1,7 @@
 
 import {
   registerUser,
+  ensureUserExists,
   saveEvent,
   initializeOwner
 } from "../lib/db.js";
