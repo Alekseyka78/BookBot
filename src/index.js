@@ -63,7 +63,7 @@ export default {
           error: String(error?.message ?? error)
         }, { status: 500 });
       }
-
+    }
         // Временная диагностика webhook
     if (
       request.method === "GET" &&
@@ -82,7 +82,7 @@ export default {
           error: String(error?.message ?? error)
         }, { status: 500 });
       }
-    }
+
       // Приём обновлений Telegram
     if (
       request.method === "POST" &&
