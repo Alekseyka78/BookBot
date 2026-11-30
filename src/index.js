@@ -551,7 +551,7 @@ previewBase64
             categoryLabel: book.categoryLabel,
             sourceUrl: book.sourceUrl,
             readUrl: book.readUrl,
-            downloadable: book.downloadable
+            downloadable: book.downloadable,
             matchedBy: book.matchedBy
           }))
         });
