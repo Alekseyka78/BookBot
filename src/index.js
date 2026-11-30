@@ -230,6 +230,44 @@ export default {
         }, { status: 500 });
       }
     }
+        // Диагностика доступа к поиску ФЭБ
+    if (
+      request.method === "POST" &&
+      url.pathname === "/setup/test-feb-page"
+    ) {
+      if (!verifySetupSecret(request, env)) {
+        return new Response("Unauthorized", { status: 401 });
+      }
+
+      try {
+        const response = await fetch(
+          "https://feb-web.ru/feb/common/frames/srchdocleftnext.asp?esi=pushkin",
+          {
+            headers: {
+              "Accept": "text/html",
+              "User-Agent": "Mozilla/5.0 BookBot"
+            },
+            redirect: "manual"
+          }
+        );
+
+        const body = await response.text();
+
+        return Response.json({
+          ok: response.ok,
+          status: response.status,
+          server: response.headers.get("Server"),
+          contentType: response.headers.get("Content-Type"),
+          location: response.headers.get("Location"),
+          preview: body.slice(0, 1000)
+        });
+      } catch (error) {
+        return Response.json({
+          ok: false,
+          error: String(error?.message ?? error)
+        }, { status: 500 });
+      }
+    }
     // Приём обновлений Telegram
     if (
       request.method === "POST" &&
