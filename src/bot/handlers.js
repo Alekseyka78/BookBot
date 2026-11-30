@@ -1,6 +1,8 @@
+
 import {
   registerUser,
-  saveEvent
+  saveEvent,
+  initializeOwner
 } from "../lib/db.js";
 
 import {
@@ -72,13 +74,27 @@ export async function handleUpdate(update, env) {
 
     await registerUser(env.DB, user);
 
+    const ownerInitialized = await initializeOwner(
+      env.DB,
+      user.id,
+      env.INITIAL_OWNER_ID
+    );
+
+    let responseText = getMainMenuText();
+
+    if (ownerInitialized) {
+      responseText += "\n\n👑 Вы назначены владельцем BookBot.";
+    }
+
+    const options = env.WEBAPP_URL
+      ? { reply_markup: getMainMenu(env) }
+      : {};
+
     await sendMessage(
       env,
       message.chat.id,
-      getMainMenuText(),
-      {
-        reply_markup: getMainMenu(env)
-      }
+      responseText,
+      options
     );
 
     return;
