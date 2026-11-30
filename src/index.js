@@ -1,13 +1,15 @@
-
 import { handleUpdate } from "./bot/handlers.js";
 import {
   setWebhook,
-  getWebhookInfo
+  getWebhookInfo,
+  sendMessage
 } from "./lib/telegram.js";
 import {
   verifyWebhookSecret,
   verifySetupSecret
 } from "./lib/security.js";
+import { getOwner } from "./lib/db.js";
+import { getMainMenu, getMainMenuText } from "./bot/menu.js";
 
 export default {
   async fetch(request, env) {
@@ -65,7 +67,7 @@ export default {
       }
     }
 
-    // Временная диагностика webhook
+    // Проверка состояния webhook
     if (
       request.method === "GET" &&
       url.pathname === "/setup/webhook-info"
@@ -81,6 +83,49 @@ export default {
         return Response.json({
           ok: false,
           error: String(error?.message ?? error)
+        }, { status: 500 });
+      }
+    }
+
+    // Временная проверка отправки сообщения и клавиатуры
+    if (
+      request.method === "POST" &&
+      url.pathname === "/setup/test-message"
+    ) {
+      if (!verifySetupSecret(request, env)) {
+        return new Response("Unauthorized", { status: 401 });
+      }
+
+      try {
+        const ownerId = await getOwner(env.DB);
+
+        if (ownerId === null) {
+          return Response.json({
+            ok: false,
+            error: "Owner is not initialized"
+          }, { status: 409 });
+        }
+
+        const result = await sendMessage(
+          env,
+          ownerId,
+          getMainMenuText(),
+          {
+            reply_markup: getMainMenu(env)
+          }
+        );
+
+        return Response.json({
+          ok: true,
+          message_id: result.message_id
+        });
+      } catch (error) {
+        console.error("Test message error:", error);
+
+        return Response.json({
+          ok: false,
+          error: String(error?.message ?? error),
+          stack: String(error?.stack ?? "")
         }, { status: 500 });
       }
     }
@@ -105,7 +150,7 @@ export default {
       try {
         await handleUpdate(update, env);
         return Response.json({ ok: true });
-            } catch (error) {
+      } catch (error) {
         console.error("Telegram update error:", error);
 
         return Response.json({
