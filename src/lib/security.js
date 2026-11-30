@@ -14,6 +14,20 @@ function safeEqual(a, b) {
   return diff === 0;
 }
 
+// Проверка доступа к первоначальной настройке
+export function verifySetupSecret(request, env) {
+  const expected = env.SETUP_SECRET;
+
+  if (!expected) return false;
+
+  const received = request.headers.get(
+    "X-BookBot-Setup-Secret"
+  );
+
+  if (!received) return false;
+
+  return safeEqual(received, expected);
+}
 // Проверка подлинности webhook Telegram
 export function verifyWebhookSecret(request, env) {
   const expected = env.WEBHOOK_SECRET;
