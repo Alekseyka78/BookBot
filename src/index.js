@@ -354,6 +354,50 @@ export default {
         }, { status: 500 });
       }
     }
+        // Получение словаря авторов ФЭБ
+    if (
+      request.method === "POST" &&
+      url.pathname === "/setup/test-feb-authors"
+    ) {
+      if (!verifySetupSecret(request, env)) {
+        return new Response("Unauthorized", { status: 401 });
+      }
+
+      try {
+        const target = new URL(
+          "https://feb-web.ru/feb/common/values.asp"
+        );
+
+        target.searchParams.set("book", "pushkin");
+        target.searchParams.set("atr", "authors");
+        target.searchParams.set("numdoc", "25");
+
+        const response = await fetch(target.toString(), {
+          headers: {
+            "Accept": "text/html",
+            "User-Agent": "Mozilla/5.0 BookBot",
+            "Referer": "https://feb-web.ru/"
+          },
+          redirect: "manual"
+        });
+
+        const bytes = await response.arrayBuffer();
+        const html = new TextDecoder("windows-1251")
+          .decode(bytes);
+
+        return Response.json({
+          ok: response.ok,
+          status: response.status,
+          bodyLength: html.length,
+          preview: html.slice(0, 7000)
+        });
+      } catch (error) {
+        return Response.json({
+          ok: false,
+          error: String(error?.message ?? error)
+        }, { status: 500 });
+      }
+    }
     // Приём обновлений Telegram
     if (
       request.method === "POST" &&
