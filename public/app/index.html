@@ -1,0 +1,342 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#17212b">
+  <title>BookBot</title>
+
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: var(--tg-theme-bg-color, #17212b);
+      --card: var(--tg-theme-secondary-bg-color, #232e3c);
+      --text: var(--tg-theme-text-color, #ffffff);
+      --hint: var(--tg-theme-hint-color, #9aa8b5);
+      --accent: var(--tg-theme-button-color, #5288c1);
+      --button-text: var(--tg-theme-button-text-color, #ffffff);
+      --border: rgba(130, 150, 170, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px 16px 100px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+
+    .logo {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 15px;
+      background: var(--card);
+      font-size: 27px;
+    }
+
+    .brand {
+      font-size: 22px;
+      font-weight: 750;
+    }
+
+    .subtitle {
+      margin-top: 3px;
+      color: var(--hint);
+      font-size: 13px;
+    }
+
+    .intro {
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      margin: 0 0 9px;
+      font-size: 27px;
+      line-height: 1.2;
+    }
+
+    .description {
+      color: var(--hint);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .search-box {
+      display: flex;
+      gap: 9px;
+      margin-top: 20px;
+    }
+
+    input {
+      flex: 1;
+      min-width: 0;
+      height: 52px;
+      padding: 0 15px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      outline: none;
+      background: var(--card);
+      color: var(--text);
+      font-size: 15px;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+    }
+
+    button {
+      border: 0;
+      border-radius: 14px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 650;
+    }
+
+    .search-button {
+      width: 58px;
+      background: var(--accent);
+      color: var(--button-text);
+      font-size: 22px;
+    }
+
+    .section-title {
+      margin: 30px 0 13px;
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+    .card {
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 17px;
+      background: var(--card);
+    }
+
+    .empty-icon {
+      margin-bottom: 10px;
+      font-size: 30px;
+    }
+
+    .empty-title {
+      margin-bottom: 7px;
+      font-size: 16px;
+      font-weight: 650;
+    }
+
+    .empty-text {
+      color: var(--hint);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      display: flex;
+      justify-content: space-around;
+      padding: 11px 8px calc(11px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .nav-button {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      min-width: 85px;
+      padding: 7px;
+      background: transparent;
+      color: var(--hint);
+      font-size: 12px;
+    }
+
+    .nav-button.active {
+      color: var(--accent);
+    }
+
+    .nav-icon {
+      font-size: 21px;
+    }
+
+    .notice {
+      margin-top: 18px;
+      color: var(--hint);
+      font-size: 12px;
+      line-height: 1.5;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+  <header class="header">
+    <div class="logo">📚</div>
+    <div>
+      <div class="brand">BookBot</div>
+      <div class="subtitle">Поиск книг и электронных изданий</div>
+    </div>
+  </header>
+
+  <main>
+    <section id="search-screen" class="screen active">
+      <div class="intro">
+        <h1>Найдите свою следующую книгу</h1>
+        <div class="description">
+          Поиск по названию, автору или ISBN.
+          Выбирайте доступный формат и получайте книгу прямо в Telegram.
+        </div>
+      </div>
+
+      <form id="search-form" class="search-box">
+        <input
+          id="search-input"
+          type="text"
+          placeholder="Название, автор или ISBN"
+          autocomplete="off"
+          aria-label="Поиск книг"
+        >
+        <button class="search-button" type="submit" aria-label="Найти">⌕</button>
+      </form>
+
+      <div class="section-title">Поиск книг</div>
+
+      <div class="card">
+        <div class="empty-icon">🔎</div>
+        <div class="empty-title">Ищите книги в открытых источниках</div>
+        <div class="empty-text">
+          Каталог и источники поиска будут подключены следующим этапом.
+        </div>
+      </div>
+
+      <div class="notice">
+        BookBot показывает книги из источников, разрешающих их получение.
+      </div>
+    </section>
+
+    <section id="popular-screen" class="screen">
+      <h1>Популярные книги</h1>
+      <p class="description">
+        Подборка книг, которые чаще всего скачивают пользователи BookBot.
+      </p>
+
+      <div class="card" style="margin-top:22px">
+        <div class="empty-icon">📖</div>
+        <div class="empty-title">Подборка скоро появится</div>
+        <div class="empty-text">
+          Здесь будут самые востребованные книги и авторы.
+        </div>
+      </div>
+    </section>
+
+    <section id="about-screen" class="screen">
+      <h1>О BookBot</h1>
+
+      <div class="card" style="margin-top:22px">
+        <div class="empty-icon">📚</div>
+        <div class="empty-title">Книги в одном месте</div>
+        <div class="empty-text">
+          BookBot помогает находить и скачивать книги из легально доступных
+          электронных библиотек.
+          <br><br>
+          Проект бесплатный. Доступны только те форматы, которые
+          действительно предоставляет источник.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-button active" data-screen="search">
+      <span class="nav-icon">🔎</span>
+      <span>Поиск</span>
+    </button>
+
+    <button class="nav-button" data-screen="popular">
+      <span class="nav-icon">🔥</span>
+      <span>Популярное</span>
+    </button>
+
+    <button class="nav-button" data-screen="about">
+      <span class="nav-icon">ℹ️</span>
+      <span>О проекте</span>
+    </button>
+  </nav>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    function showScreen(name) {
+      document.querySelectorAll(".screen").forEach(screen => {
+        screen.classList.toggle(
+          "active",
+          screen.id === `${name}-screen`
+        );
+      });
+
+      document.querySelectorAll(".nav-button").forEach(button => {
+        button.classList.toggle(
+          "active",
+          button.dataset.screen === name
+        );
+      });
+    }
+
+    document.querySelectorAll(".nav-button").forEach(button => {
+      button.addEventListener("click", () => {
+        showScreen(button.dataset.screen);
+      });
+    });
+
+    document.getElementById("search-form").addEventListener(
+      "submit",
+      event => {
+        event.preventDefault();
+
+        const query = document
+          .getElementById("search-input")
+          .value
+          .trim();
+
+        if (!query) {
+          tg?.showAlert("Введите название книги, автора или ISBN.");
+          return;
+        }
+
+        tg?.showAlert("Поиск по каталогу подключим следующим этапом.");
+      }
+    );
+  </script>
+</body>
+</html>
