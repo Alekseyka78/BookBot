@@ -383,7 +383,7 @@ export default {
         });
 
         const bytes = await response.arrayBuffer();
-        const html = new TextDecoder("windows-1251")
+        const html = new TextDecoder("utf-8")
           .decode(bytes);
 
         return Response.json({
