@@ -375,7 +375,7 @@ export default {
         
         target.searchParams.set("numdoc", "25");
 
-        const response = await fetch(target.toString(), {
+        const response = await fetch(target, { 
           headers: {
             "Accept": "text/html",
             "User-Agent": "Mozilla/5.0 BookBot",
