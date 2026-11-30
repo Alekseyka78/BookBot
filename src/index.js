@@ -289,7 +289,7 @@ export default {
             else if (cp >= 0x0410 && cp <= 0x042F) {
               byte = cp - 0x0350;
             } else if (cp >= 0x0430 && cp <= 0x044F) {
-              byte = cp - 0x0330;
+              byte = cp - 0x0350;
             } else if (cp === 0x0401) byte = 0xA8;
             else if (cp === 0x0451) byte = 0xB8;
             else throw new Error("Unsupported Windows-1251 character");
