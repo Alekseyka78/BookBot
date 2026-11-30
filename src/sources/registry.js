@@ -1,3 +1,6 @@
+
+import { gutendexSource } from "./gutendex.js";
+
 const sources = new Map();
 
 export function registerSource(source) {
@@ -5,17 +8,11 @@ export function registerSource(source) {
     throw new Error("Invalid source");
   }
 
-  if (
-    typeof source.id !== "string" ||
-    !source.id.trim()
-  ) {
+  if (typeof source.id !== "string" || !source.id.trim()) {
     throw new Error("Source ID is required");
   }
 
-  if (
-    typeof source.name !== "string" ||
-    !source.name.trim()
-  ) {
+  if (typeof source.name !== "string" || !source.name.trim()) {
     throw new Error("Source name is required");
   }
 
@@ -39,20 +36,24 @@ export function getSource(sourceId) {
 }
 
 export async function searchAllSources(query) {
+  const enabledSources = getSources().filter(
+    source => source.enabled !== false
+  );
+
   const results = await Promise.allSettled(
-    getSources()
-      .filter(source => source.enabled !== false)
-      .map(source => source.search(query))
+    enabledSources.map(source => source.search(query))
   );
 
   return results.flatMap((result, index) => {
     if (result.status !== "fulfilled") {
+      console.error(
+        `Source search failed: ${enabledSources[index].id}`,
+        result.reason
+      );
       return [];
     }
 
-    const source = getSources().filter(
-      item => item.enabled !== false
-    )[index];
+    const source = enabledSources[index];
 
     return result.value.map(book => ({
       ...book,
@@ -61,3 +62,6 @@ export async function searchAllSources(query) {
     }));
   });
 }
+
+// Регистрация подключённых источников
+registerSource(gutendexSource);
