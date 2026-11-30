@@ -66,3 +66,4 @@ export async function searchAllSources(query) {
 
 // Регистрация подключённых источников
 registerSource(gutendexSource);
+registerSource(febSource);
