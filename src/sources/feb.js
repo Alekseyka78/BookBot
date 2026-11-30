@@ -89,7 +89,6 @@ function normalize(value) {
   return String(value ?? "")
     .toLowerCase()
     .replace(/ё/g, "е")
-    .replace(/c/g, "с")
     .replace(/[.\s,;:!?()[\]{}"'`«»—–-]/g, "");
 }
 
